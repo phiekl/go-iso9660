@@ -1,0 +1,31 @@
+# SPDX-FileCopyrightText: 2026 Philip Eklöf
+#
+# SPDX-License-Identifier: CC0-1.0
+
+---
+name: Go
+on: ["push", "pull_request"]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # The tests of xorriso's images fail instead of being skipped without it.
+    env:
+      ISO9660_REQUIRE_TOOLS: 1
+    steps:
+      - uses: actions/checkout@v5
+
+      # The tool images are built with, required by ISO9660_REQUIRE_TOOLS.
+      - name: Install test tools
+        run: sudo apt-get update && sudo apt-get install -y xorriso
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.4"
+
+      - name: Vet
+        run: make vet
+
+      - name: Test
+        run: make test
